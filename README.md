@@ -2,6 +2,8 @@
 
 **The engine behind modern media tools.**
 
+Created by **Yuzzo The Creator** · [GitHub](https://github.com/yuzzothecreator/zutu-engine)
+
 Zutu Engine is a high-performance, modular media processing engine written in Go. It powers analysis, extraction, downloading, conversion, and storage — designed as reusable core technology for CLI tools, APIs, desktop apps, and SDKs.
 
 > This repository is a **backend engine/library**, not a website or dashboard.
@@ -27,7 +29,7 @@ Zutu Engine is a high-performance, modular media processing engine written in Go
 ### Go
 
 ```bash
-go install github.com/yuzzothecreator/zutu-engine/cmd/zutu@v0.1.0
+go install github.com/yuzzothecreator/zutu-engine/cmd/zutu@v0.1.1
 zutu version
 ```
 
@@ -182,4 +184,4 @@ See [docs/](docs/) for API notes, plugin guide, and roadmap.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT © 2026 Yuzzo The Creator — see [LICENSE](LICENSE).

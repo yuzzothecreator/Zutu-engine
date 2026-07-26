@@ -5,7 +5,7 @@
 Requires [Go 1.24+](https://go.dev/dl/).
 
 ```bash
-go install github.com/yuzzothecreator/zutu-engine/cmd/zutu@v0.1.0
+go install github.com/yuzzothecreator/zutu-engine/cmd/zutu@v0.1.1
 ```
 
 Ensure `$(go env GOPATH)/bin` is on your `PATH`, then:
@@ -24,7 +24,7 @@ go install github.com/yuzzothecreator/zutu-engine/cmd/zutu@latest
 
 Download a prebuilt archive from:
 
-https://github.com/yuzzothecreator/zutu-engine/releases
+https://github.com/yuzzothecreator/zutu-engine/releases/tag/v0.1.1
 
 | Platform | Archive |
 |----------|---------|

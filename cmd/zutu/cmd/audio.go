@@ -8,6 +8,8 @@ import (
 	"syscall"
 
 	"github.com/spf13/cobra"
+
+	"github.com/yuzzothecreator/zutu-engine/pkg/version"
 )
 
 var audioOut string
@@ -36,11 +38,13 @@ var audioCmd = &cobra.Command{
 		}
 
 		fmt.Printf("Extracting audio: %s\n", info.Title)
+		fmt.Println(version.Banner())
 		out, err := eng.ExtractAudio(ctx, info, audioOut)
 		if err != nil {
 			return err
 		}
 		fmt.Printf("Saved: %s\n", out)
+		fmt.Printf("Created with %s by %s\n", version.Name, version.Author)
 		return nil
 	},
 }

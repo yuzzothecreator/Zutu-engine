@@ -35,6 +35,8 @@ var rootCmd = &cobra.Command{
 	Use:   "zutu [url]",
 	Short: "Zutu — download and process media",
 	Long: `Zutu Engine CLI
+Created by Yuzzo The Creator
+https://github.com/yuzzothecreator/zutu-engine
 
 Common usage:
   zutu <url>              download best
@@ -124,5 +126,5 @@ func formatDuration(d time.Duration) string {
 }
 
 func printVersion() {
-	fmt.Println(version.String())
+	fmt.Println(version.Full())
 }

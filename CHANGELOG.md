@@ -2,6 +2,19 @@
 
 All notable changes to Zutu Engine are documented in this file.
 
+## [0.1.1] - 2026-07-26
+
+### Added
+
+- Creator credit in CLI: download/audio output, `zutu version`, and help text
+- Copyright line for **Yuzzo The Creator** in LICENSE and README
+
+### Install
+
+```bash
+go install github.com/yuzzothecreator/zutu-engine/cmd/zutu@v0.1.1
+```
+
 ## [0.1.0] - 2026-07-26
 
 First public release.

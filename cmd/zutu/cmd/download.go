@@ -10,6 +10,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/yuzzothecreator/zutu-engine/core/downloader"
+	"github.com/yuzzothecreator/zutu-engine/pkg/version"
 )
 
 var overwrite bool
@@ -51,6 +52,7 @@ func runDownload(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
+	fmt.Println(version.Banner())
 	label := selected.Label()
 	if formatSpec == "" {
 		fmt.Printf("Downloading: %s (%s, best)\n", info.Title, label)
@@ -75,5 +77,6 @@ func runDownload(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	fmt.Printf("\nSaved: %s\n", res.Path)
+	fmt.Printf("Created with %s by %s\n", version.Name, version.Author)
 	return nil
 }
