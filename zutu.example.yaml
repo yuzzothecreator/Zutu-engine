@@ -1,0 +1,12 @@
+output_dir: ./downloads
+temp_dir: ./.zutu-tmp
+workers: 4
+max_retries: 3
+retry_backoff: 1s
+timeout: 5m
+user_agent: ZutuEngine/0.1
+ffmpeg_path: ffmpeg
+ffprobe_path: ffprobe
+log_level: info
+chunk_size: 1048576
+allow_overwrite: false

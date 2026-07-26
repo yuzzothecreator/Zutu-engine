@@ -1,0 +1,26 @@
+# Binaries
+bin/
+dist/
+*.exe
+*.test
+*.out
+
+# Temp / downloads
+.zutu-tmp/
+downloads/
+*.partial
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Coverage
+coverage.out
+coverage.html
+
+# Env
+.env
+.env.*
