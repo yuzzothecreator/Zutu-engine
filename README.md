@@ -8,6 +8,24 @@ Zutu Engine is a high-performance, modular media processing engine written in Go
 
 > This repository is a **backend engine/library**, not a website or dashboard.
 
+## Screenshots
+
+### List resolutions
+
+```bash
+zutu i https://youtu.be/jNQXAC9IVRw
+```
+
+![zutu info — list available resolutions](docs/screenshots/info.png)
+
+### Download with creator credit
+
+```bash
+zutu https://youtu.be/jNQXAC9IVRw -f 240p
+```
+
+![zutu download — progress and creator credit](docs/screenshots/download.png)
+
 ## Features
 
 - Clean architecture with clear domain boundaries
