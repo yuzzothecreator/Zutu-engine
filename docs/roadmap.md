@@ -22,9 +22,11 @@
 
 - `info`, `download`, `audio`, `version`
 
-## Phase 5 — Production ✅
+## Phase 5 — Production
 
-- Docker, Makefile, GoReleaser, CI, docs
+- [x] Docker, Makefile, GoReleaser, CI, docs
+- [x] Public release v0.1.0 (binaries + `go install`)
+- [ ] Scoop / Homebrew / winget packages
 
 ## Next
 

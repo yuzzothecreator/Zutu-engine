@@ -19,6 +19,9 @@ builds:
     goarch:
       - amd64
       - arm64
+    ignore:
+      - goos: windows
+        goarch: arm64
     ldflags:
       - -s -w
       - -X github.com/yuzzothecreator/zutu-engine/pkg/version.Version={{.Version}}
@@ -26,17 +29,20 @@ builds:
       - -X github.com/yuzzothecreator/zutu-engine/pkg/version.BuildDate={{.Date}}
 
 archives:
-  - format: tar.gz
+  - formats: [tar.gz]
     format_overrides:
       - goos: windows
-        format: zip
+        formats: [zip]
     name_template: >-
       {{ .ProjectName }}_
       {{- .Version }}_
       {{- title .Os }}_
       {{- if eq .Arch "amd64" }}x86_64
-      {{- else if eq .Arch "386" }}i386
       {{- else }}{{ .Arch }}{{ end }}
+    files:
+      - LICENSE
+      - README.md
+      - CHANGELOG.md
 
 checksum:
   name_template: checksums.txt
@@ -47,7 +53,21 @@ changelog:
     exclude:
       - "^docs:"
       - "^test:"
+      - "^chore:"
 
 release:
   draft: false
   prerelease: auto
+  name_template: "Zutu Engine {{.Tag}}"
+  header: |
+    ## Install
+
+    ```bash
+    go install github.com/yuzzothecreator/zutu-engine/cmd/zutu@{{.Tag}}
+    ```
+
+    Or download a binary archive below for your OS.
+  footer: |
+    **Scoop / Homebrew formulas coming later.**
+
+    Docs: https://github.com/yuzzothecreator/zutu-engine#readme

@@ -3,7 +3,11 @@ name: ci
 on:
   push:
     branches: [main, master]
+    tags: ["v*"]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   test:

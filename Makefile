@@ -1,4 +1,4 @@
-.PHONY: deps build test lint clean run docker release
+.PHONY: deps build test lint clean run docker release install
 
 APP=zutu
 VERSION?=0.1.0
@@ -12,6 +12,9 @@ deps:
 
 build:
 	go build -ldflags "$(LDFLAGS)" -o bin/$(APP)$(shell go env GOEXE) ./cmd/zutu
+
+install:
+	go install -ldflags "$(LDFLAGS)" ./cmd/zutu
 
 test:
 	go test ./... -count=1
@@ -30,4 +33,4 @@ docker:
 	docker build -t zutu-engine:$(VERSION) .
 
 release:
-	goreleaser release --snapshot --clean
+	goreleaser release --clean

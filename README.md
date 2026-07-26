@@ -22,9 +22,32 @@ Zutu Engine is a high-performance, modular media processing engine written in Go
 - [FFmpeg](https://ffmpeg.org/) (for audio/conversion)
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp) (optional fallback if native extraction fails)
 
+## Install
+
+### Go
+
+```bash
+go install github.com/yuzzothecreator/zutu-engine/cmd/zutu@v0.1.0
+zutu version
+```
+
+Make sure `$(go env GOPATH)/bin` is on your `PATH`.
+
+### Binaries
+
+Download Windows / macOS / Linux builds from [Releases](https://github.com/yuzzothecreator/zutu-engine/releases).
+
+> Scoop and Homebrew formulas are planned for a later release.
+
+Full install guide: [docs/install.md](docs/install.md)
+
 ## Quick start
 
 ```bash
+# From a release binary or go install
+zutu version
+
+# Or build from source
 git clone https://github.com/yuzzothecreator/zutu-engine.git
 cd zutu-engine
 make deps
