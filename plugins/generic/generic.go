@@ -10,16 +10,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/yuzzothecreator/zutu-engine/core/extractor"
 	"github.com/yuzzothecreator/zutu-engine/core/media"
 	"github.com/yuzzothecreator/zutu-engine/pkg/utils"
 )
 
-func init() {
-	extractor.MustRegister(New())
-}
-
 // Extractor handles direct http(s) media file links.
+// Register via plugins.RegisterDefaults (must be last / fallback).
 type Extractor struct {
 	client *http.Client
 }

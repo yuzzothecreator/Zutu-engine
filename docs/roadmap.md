@@ -29,7 +29,7 @@
 ## Next
 
 - [ ] Playlist / batch jobs
-- [ ] HLS/DASH adaptive streaming client
-- [ ] Native YouTube client (no yt-dlp dependency)
+- [ ] HLS/DASH adaptive streaming client + adaptive A/V merge
+- [x] Native YouTube / Instagram / TikTok clients (no yt-dlp required)
 - [ ] Metrics and OpenTelemetry hooks
 - [ ] Official language SDKs wrapping the engine

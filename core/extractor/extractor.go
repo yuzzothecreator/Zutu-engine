@@ -67,14 +67,24 @@ func (r *Registry) List() []Extractor {
 }
 
 // Find returns the first extractor that supports url.
+// The "generic" fallback is only used when no host-specific plugin matches.
 func (r *Registry) Find(url string) (Extractor, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
+	var fallback Extractor
 	for _, e := range r.extractors {
-		if e.Supports(url) {
-			return e, nil
+		if !e.Supports(url) {
+			continue
 		}
+		if e.Name() == "generic" {
+			fallback = e
+			continue
+		}
+		return e, nil
+	}
+	if fallback != nil {
+		return fallback, nil
 	}
 	return nil, fmt.Errorf("no extractor supports url: %s", url)
 }

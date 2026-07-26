@@ -20,7 +20,7 @@ Zutu Engine is a high-performance, modular media processing engine written in Go
 
 - Go 1.24+
 - [FFmpeg](https://ffmpeg.org/) (for audio/conversion)
-- [yt-dlp](https://github.com/yt-dlp/yt-dlp) (optional, for full platform format extraction)
+- [yt-dlp](https://github.com/yt-dlp/yt-dlp) (optional fallback if native extraction fails)
 
 ## Quick start
 
@@ -117,10 +117,12 @@ import _ "github.com/yuzzothecreator/zutu-engine/plugins"
 
 | Plugin | Matching | Extraction |
 |--------|----------|------------|
-| `youtube` | youtube.com / youtu.be | yt-dlp when available, else oEmbed metadata |
-| `instagram` | instagram.com | yt-dlp / oEmbed |
-| `tiktok` | tiktok.com | yt-dlp / oEmbed |
+| `youtube` | youtube.com / youtu.be | **Native InnerTube** → yt-dlp → oEmbed |
+| `instagram` | instagram.com | **Native page/embed parse** → yt-dlp → oEmbed |
+| `tiktok` | tiktok.com / vm.tiktok.com | **Native rehydration JSON** → yt-dlp → oEmbed |
 | `generic` | any http(s) URL | HTTP HEAD/GET probe (fallback) |
+
+Platform plugins prefer native stream extraction (no yt-dlp required). yt-dlp remains an optional fallback.
 
 Custom plugins implement `extractor.Extractor` and call `extractor.Register`.
 

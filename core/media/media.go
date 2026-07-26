@@ -100,6 +100,11 @@ func (m *Info) BestFormat() (*Format, error) {
 	var best *Format
 	score := func(f *Format) int {
 		s := 0
+		// Strongly prefer progressive (muxed) streams — the engine downloads a
+		// single file and does not merge adaptive video+audio tracks yet.
+		if f.HasVideo && f.HasAudio {
+			s += 50_000_000
+		}
 		if f.HasVideo {
 			s += 1000
 		}

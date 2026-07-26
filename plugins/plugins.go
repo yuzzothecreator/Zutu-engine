@@ -2,10 +2,18 @@
 package plugins
 
 import (
-	// Built-in source plugins. Registry appends in import/init order —
-	// register host-specific extractors before the generic fallback.
+	"github.com/yuzzothecreator/zutu-engine/core/extractor"
+	"github.com/yuzzothecreator/zutu-engine/plugins/generic"
+
+	// Host-specific plugins self-register in init().
 	_ "github.com/yuzzothecreator/zutu-engine/plugins/instagram"
 	_ "github.com/yuzzothecreator/zutu-engine/plugins/tiktok"
 	_ "github.com/yuzzothecreator/zutu-engine/plugins/youtube"
-	_ "github.com/yuzzothecreator/zutu-engine/plugins/generic"
 )
+
+func init() {
+	// Register the catch-all last. Go does not guarantee blank-import init
+	// order among sibling packages (often alphabetical), so generic must not
+	// self-register in its own init().
+	extractor.MustRegister(generic.New())
+}

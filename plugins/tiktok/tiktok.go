@@ -1,4 +1,4 @@
-// Package tiktok implements a TikTok extractor plugin.
+// Package tiktok implements a TikTok extractor with native page JSON parsing.
 package tiktok
 
 import (
@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strings"
 	"time"
 
@@ -17,20 +16,28 @@ import (
 	"github.com/yuzzothecreator/zutu-engine/plugins/ytdlp"
 )
 
-var hostRe = regexp.MustCompile(`(?i)(^|\.)tiktok\.com$|(^|\.)vm\.tiktok\.com$`)
-
 func init() {
 	extractor.MustRegister(New())
 }
 
-// Extractor extracts TikTok media metadata.
+// Extractor extracts TikTok media metadata and streams.
 type Extractor struct {
 	client *http.Client
 }
 
 // New returns a TikTok extractor.
 func New() *Extractor {
-	return &Extractor{client: &http.Client{Timeout: 30 * time.Second}}
+	return &Extractor{
+		client: &http.Client{
+			Timeout: 45 * time.Second,
+			CheckRedirect: func(req *http.Request, via []*http.Request) error {
+				if len(via) >= 10 {
+					return fmt.Errorf("too many redirects")
+				}
+				return nil
+			},
+		},
+	}
 }
 
 // Name implements extractor.Extractor.
@@ -42,10 +49,14 @@ func (e *Extractor) Supports(raw string) bool {
 	if err != nil {
 		return false
 	}
-	return hostRe.MatchString(strings.ToLower(u.Hostname()))
+	host := strings.ToLower(u.Hostname())
+	return host == "tiktok.com" ||
+		strings.HasSuffix(host, ".tiktok.com") ||
+		host == "vm.tiktok.com" ||
+		host == "vt.tiktok.com"
 }
 
-// Extract prefers yt-dlp; falls back to oEmbed.
+// Extract prefers native page JSON, then yt-dlp, then oEmbed.
 func (e *Extractor) Extract(ctx context.Context, raw string) (*media.Info, error) {
 	u, err := utils.ValidateURL(raw)
 	if err != nil {
@@ -55,10 +66,17 @@ func (e *Extractor) Extract(ctx context.Context, raw string) (*media.Info, error
 		return nil, fmt.Errorf("not a tiktok url")
 	}
 
+	if info, err := e.extractNative(ctx, u.String()); err == nil && len(info.Formats) > 0 {
+		return info, nil
+	}
+
 	if ytdlp.Available(ctx) {
-		info, err := ytdlp.Extract(ctx, u.String())
-		if err == nil {
+		if info, err := ytdlp.Extract(ctx, u.String()); err == nil {
 			info.Extractor = e.Name()
+			if info.Extras == nil {
+				info.Extras = map[string]string{}
+			}
+			info.Extras["source"] = "yt-dlp"
 			return info, nil
 		}
 	}
@@ -78,26 +96,24 @@ func (e *Extractor) oembed(ctx context.Context, raw string) (*media.Info, error)
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "ZutuEngine/0.1")
+	req.Header.Set("User-Agent", browserUA)
 	resp, err := e.client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("tiktok oembed: %w (install yt-dlp for full extraction)", err)
+		return nil, fmt.Errorf("tiktok extraction failed: %w", err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("tiktok extraction requires yt-dlp (oembed status %s)", resp.Status)
+		return nil, fmt.Errorf("tiktok extraction failed (oembed %s)", resp.Status)
 	}
 
 	var oe oembedResp
 	if err := json.NewDecoder(resp.Body).Decode(&oe); err != nil {
 		return nil, err
 	}
-
 	title := oe.Title
 	if title == "" {
 		title = "tiktok-media"
 	}
-
 	return &media.Info{
 		URL:        raw,
 		WebpageURL: raw,
@@ -107,7 +123,8 @@ func (e *Extractor) oembed(ctx context.Context, raw string) (*media.Info, error)
 		Kind:       media.KindVideo,
 		Extractor:  e.Name(),
 		Extras: map[string]string{
-			"note": "metadata via oEmbed; install yt-dlp for downloadable formats",
+			"source": "oembed",
+			"note":   "metadata only; stream URLs unavailable",
 		},
 	}, nil
 }
