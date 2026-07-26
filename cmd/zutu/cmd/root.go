@@ -26,6 +26,7 @@ var (
 	logLevel  string
 	workers   int
 	quiet     bool
+	quality   string
 )
 
 // rootCmd is the base command.
@@ -36,12 +37,12 @@ var rootCmd = &cobra.Command{
 	Long: `Zutu Engine CLI
 
 Common usage:
-  zutu <url>           download
-  zutu get <url>       download
-  zutu i <url>         info
-  zutu a <url>         audio`,
+  zutu <url>              download best
+  zutu <url> -f 720p      download 720p
+  zutu i <url>            list resolutions
+  zutu a <url>            audio`,
 	Example: `  zutu https://youtu.be/jNQXAC9IVRw
-  zutu get https://youtu.be/jNQXAC9IVRw
+  zutu https://youtu.be/jNQXAC9IVRw -f 720p
   zutu i https://youtu.be/jNQXAC9IVRw
   zutu a https://youtu.be/jNQXAC9IVRw`,
 	Args:          cobra.ArbitraryArgs,
@@ -67,6 +68,7 @@ func Execute() error {
 func init() {
 	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file")
 	rootCmd.PersistentFlags().StringVarP(&outputDir, "output", "o", "", "output directory (default: ./downloads)")
+	rootCmd.PersistentFlags().StringVarP(&quality, "format", "f", "", "quality: 720p, 1080p, best, worst, or format id")
 	rootCmd.PersistentFlags().StringVar(&logLevel, "log-level", "", "log level")
 	rootCmd.PersistentFlags().IntVar(&workers, "workers", 0, "download workers")
 	rootCmd.PersistentFlags().BoolVarP(&quiet, "quiet", "q", true, "hide engine logs")

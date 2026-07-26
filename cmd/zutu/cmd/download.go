@@ -12,24 +12,20 @@ import (
 	"github.com/yuzzothecreator/zutu-engine/core/downloader"
 )
 
-var (
-	formatID  string
-	overwrite bool
-)
+var overwrite bool
 
 var downloadCmd = &cobra.Command{
 	Use:     "get [url]",
 	Aliases: []string{"download", "dl", "d"},
 	Short:   "Download media from a URL",
-	Example: `  zutu get https://youtu.be/jNQXAC9IVRw
-  zutu d https://youtu.be/jNQXAC9IVRw
-  zutu https://youtu.be/jNQXAC9IVRw`,
+	Example: `  zutu https://youtu.be/jNQXAC9IVRw
+  zutu get https://youtu.be/jNQXAC9IVRw -f 720p
+  zutu d https://youtu.be/jNQXAC9IVRw -f 18`,
 	Args: cobra.ExactArgs(1),
 	RunE: runDownload,
 }
 
 func init() {
-	downloadCmd.Flags().StringVarP(&formatID, "format", "f", "", "format id (optional)")
 	downloadCmd.Flags().BoolVarP(&overwrite, "force", "y", true, "overwrite if file exists")
 }
 
@@ -49,9 +45,21 @@ func runDownload(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("no downloadable formats found")
 	}
 
-	fmt.Printf("Downloading: %s\n", info.Title)
+	formatSpec := quality
+	selected, err := info.SelectFormat(formatSpec)
+	if err != nil {
+		return err
+	}
+
+	label := selected.Label()
+	if formatSpec == "" {
+		fmt.Printf("Downloading: %s (%s, best)\n", info.Title, label)
+	} else {
+		fmt.Printf("Downloading: %s (%s, id %s)\n", info.Title, label, selected.ID)
+	}
+
 	res, err := eng.DownloadWith(ctx, *info, downloader.Options{
-		FormatID:       formatID,
+		FormatID:       selected.ID,
 		AllowOverwrite: overwrite,
 		Progress: func(p downloader.Progress) {
 			if p.Total > 0 {

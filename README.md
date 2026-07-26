@@ -35,21 +35,22 @@ make build
 ### CLI
 
 ```bash
-# Download (shortest — just the URL)
+# Download best quality
 zutu https://youtu.be/jNQXAC9IVRw
 
-# Same thing with aliases
-zutu get https://youtu.be/jNQXAC9IVRw
-zutu d https://youtu.be/jNQXAC9IVRw
-
-# Info
+# List resolutions / format ids
 zutu i https://youtu.be/jNQXAC9IVRw
+
+# Download a preferred resolution
+zutu https://youtu.be/jNQXAC9IVRw -f 720p
+zutu https://youtu.be/jNQXAC9IVRw -f 1080p
+zutu https://youtu.be/jNQXAC9IVRw -f 18        # by format id from `zutu i`
 
 # Audio
 zutu a https://youtu.be/jNQXAC9IVRw
 
-# Optional: custom output folder
-zutu https://youtu.be/jNQXAC9IVRw -o ./videos
+# Custom folder
+zutu https://youtu.be/jNQXAC9IVRw -f 720p -o ./videos
 ```
 
 ### Library

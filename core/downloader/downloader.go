@@ -282,15 +282,7 @@ func (d *HTTPDownloader) downloadOnce(
 }
 
 func selectFormat(info media.Info, formatID string) (*media.Format, error) {
-	if formatID != "" {
-		for i := range info.Formats {
-			if info.Formats[i].ID == formatID {
-				return &info.Formats[i], nil
-			}
-		}
-		return nil, fmt.Errorf("format %q not found", formatID)
-	}
-	return info.BestFormat()
+	return info.SelectFormat(formatID)
 }
 
 func mergeHeaders(parts ...map[string]string) map[string]string {
