@@ -14,47 +14,6 @@ import (
 	"github.com/yuzzothecreator/zutu-engine/core/media"
 )
 
-// Public InnerTube API key used by youtube.com (not a secret).
-const innertubeAPIKey = "AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8"
-
-type innertubeClient struct {
-	Name         string
-	Version      string
-	UserAgent    string
-	APIKey       string
-	ExtraContext map[string]any
-}
-
-var innertubeClients = []innertubeClient{
-	{
-		Name:      "ANDROID",
-		Version:   "20.10.38",
-		UserAgent: "com.google.android.youtube/20.10.38 (Linux; U; Android 14) gzip",
-		APIKey:    "AIzaSyA8eiZmM1FaDVzZvbp9BJY3rNXiuF0Hz9A",
-		ExtraContext: map[string]any{
-			"androidSdkVersion": 34,
-		},
-	},
-	{
-		Name:      "IOS",
-		Version:   "20.10.4",
-		UserAgent: "com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 17_7 like Mac OS X;)",
-		APIKey:    "AIzaSyB-63vPrdThhKuerbB2N_l7Kwwcxj6yUAc",
-		ExtraContext: map[string]any{
-			"deviceMake":  "Apple",
-			"deviceModel": "iPhone16,2",
-			"osName":      "iPhone",
-			"osVersion":   "17.7.2",
-		},
-	},
-	{
-		Name:      "WEB",
-		Version:   "2.20250312.00.00",
-		UserAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-		APIKey:    innertubeAPIKey,
-	},
-}
-
 type playerResponse struct {
 	PlayabilityStatus struct {
 		Status string `json:"status"`
