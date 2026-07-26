@@ -13,9 +13,12 @@ import (
 var audioOut string
 
 var audioCmd = &cobra.Command{
-	Use:   "audio [url]",
-	Short: "Download and extract audio from a media URL",
-	Args:  cobra.ExactArgs(1),
+	Use:     "audio [url]",
+	Aliases: []string{"a", "mp3"},
+	Short:   "Extract audio from a URL",
+	Example: `  zutu audio https://youtu.be/jNQXAC9IVRw
+  zutu a https://youtu.be/jNQXAC9IVRw`,
+	Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		eng, err := newEngine()
 		if err != nil {
@@ -29,7 +32,7 @@ var audioCmd = &cobra.Command{
 			return err
 		}
 		if len(info.Formats) == 0 {
-			return fmt.Errorf("no downloadable formats (install yt-dlp for platform URLs)")
+			return fmt.Errorf("no downloadable formats found")
 		}
 
 		fmt.Printf("Extracting audio: %s\n", info.Title)

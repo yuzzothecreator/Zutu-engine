@@ -18,48 +18,54 @@ var (
 )
 
 var downloadCmd = &cobra.Command{
-	Use:   "download [url]",
-	Short: "Download media from a URL",
-	Args:  cobra.ExactArgs(1),
-	RunE: func(cmd *cobra.Command, args []string) error {
-		eng, err := newEngine()
-		if err != nil {
-			return err
-		}
-		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-		defer stop()
-
-		info, err := eng.Analyze(ctx, args[0])
-		if err != nil {
-			return err
-		}
-		if len(info.Formats) == 0 {
-			return fmt.Errorf("no downloadable formats (install yt-dlp for platform URLs)")
-		}
-
-		fmt.Printf("Downloading: %s\n", info.Title)
-		res, err := eng.DownloadWith(ctx, *info, downloader.Options{
-			FormatID:       formatID,
-			AllowOverwrite: overwrite,
-			Progress: func(p downloader.Progress) {
-				if p.Total > 0 {
-					pct := float64(p.Downloaded) / float64(p.Total) * 100
-					fmt.Printf("\r  %s  %.1f%% (%d/%d)", p.Filename, pct, p.Downloaded, p.Total)
-				} else {
-					fmt.Printf("\r  %s  %d bytes", p.Filename, p.Downloaded)
-				}
-			},
-		})
-		if err != nil {
-			fmt.Println()
-			return err
-		}
-		fmt.Printf("\nSaved: %s (%d bytes)\n", res.Path, res.Bytes)
-		return nil
-	},
+	Use:     "get [url]",
+	Aliases: []string{"download", "dl", "d"},
+	Short:   "Download media from a URL",
+	Example: `  zutu get https://youtu.be/jNQXAC9IVRw
+  zutu d https://youtu.be/jNQXAC9IVRw
+  zutu https://youtu.be/jNQXAC9IVRw`,
+	Args: cobra.ExactArgs(1),
+	RunE: runDownload,
 }
 
 func init() {
-	downloadCmd.Flags().StringVar(&formatID, "format", "", "format id to download")
-	downloadCmd.Flags().BoolVar(&overwrite, "overwrite", false, "overwrite existing files")
+	downloadCmd.Flags().StringVarP(&formatID, "format", "f", "", "format id (optional)")
+	downloadCmd.Flags().BoolVarP(&overwrite, "force", "y", true, "overwrite if file exists")
+}
+
+func runDownload(cmd *cobra.Command, args []string) error {
+	eng, err := newEngine()
+	if err != nil {
+		return err
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	info, err := eng.Analyze(ctx, args[0])
+	if err != nil {
+		return err
+	}
+	if len(info.Formats) == 0 {
+		return fmt.Errorf("no downloadable formats found")
+	}
+
+	fmt.Printf("Downloading: %s\n", info.Title)
+	res, err := eng.DownloadWith(ctx, *info, downloader.Options{
+		FormatID:       formatID,
+		AllowOverwrite: overwrite,
+		Progress: func(p downloader.Progress) {
+			if p.Total > 0 {
+				pct := float64(p.Downloaded) / float64(p.Total) * 100
+				fmt.Printf("\r  %.0f%%", pct)
+			} else {
+				fmt.Printf("\r  %d bytes", p.Downloaded)
+			}
+		},
+	})
+	if err != nil {
+		fmt.Println()
+		return err
+	}
+	fmt.Printf("\nSaved: %s\n", res.Path)
+	return nil
 }

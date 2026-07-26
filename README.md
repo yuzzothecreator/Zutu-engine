@@ -35,17 +35,21 @@ make build
 ### CLI
 
 ```bash
-# Inspect metadata
-zutu info "https://example.com/video.mp4"
+# Download (shortest — just the URL)
+zutu https://youtu.be/jNQXAC9IVRw
 
-# Download
-zutu download "https://example.com/video.mp4" -o ./downloads
+# Same thing with aliases
+zutu get https://youtu.be/jNQXAC9IVRw
+zutu d https://youtu.be/jNQXAC9IVRw
 
-# Extract audio (requires ffmpeg)
-zutu audio "https://example.com/video.mp4"
+# Info
+zutu i https://youtu.be/jNQXAC9IVRw
 
-# Version
-zutu version
+# Audio
+zutu a https://youtu.be/jNQXAC9IVRw
+
+# Optional: custom output folder
+zutu https://youtu.be/jNQXAC9IVRw -o ./videos
 ```
 
 ### Library

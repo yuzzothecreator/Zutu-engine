@@ -13,6 +13,7 @@ import (
 	"github.com/yuzzothecreator/zutu-engine/engine"
 	"github.com/yuzzothecreator/zutu-engine/pkg/config"
 	"github.com/yuzzothecreator/zutu-engine/pkg/logger"
+	"github.com/yuzzothecreator/zutu-engine/pkg/utils"
 	"github.com/yuzzothecreator/zutu-engine/pkg/version"
 
 	// Register built-in extractor plugins.
@@ -24,15 +25,38 @@ var (
 	outputDir string
 	logLevel  string
 	workers   int
+	quiet     bool
 )
 
 // rootCmd is the base command.
+// Passing a URL alone downloads it: `zutu https://youtu.be/...`
 var rootCmd = &cobra.Command{
-	Use:           "zutu",
-	Short:         "Zutu Engine — the engine behind modern media tools",
-	Long:          "Zutu is a high-performance modular media processing engine.\nUse it to analyze, download, and process media from the command line.",
+	Use:   "zutu [url]",
+	Short: "Zutu — download and process media",
+	Long: `Zutu Engine CLI
+
+Common usage:
+  zutu <url>           download
+  zutu get <url>       download
+  zutu i <url>         info
+  zutu a <url>         audio`,
+	Example: `  zutu https://youtu.be/jNQXAC9IVRw
+  zutu get https://youtu.be/jNQXAC9IVRw
+  zutu i https://youtu.be/jNQXAC9IVRw
+  zutu a https://youtu.be/jNQXAC9IVRw`,
+	Args:          cobra.ArbitraryArgs,
 	SilenceUsage:  true,
 	SilenceErrors: true,
+	RunE: func(cmd *cobra.Command, args []string) error {
+		if len(args) == 0 {
+			return cmd.Help()
+		}
+		// Bare URL → download (yt-dlp style).
+		if _, err := utils.ValidateURL(args[0]); err == nil {
+			return runDownload(cmd, args[:1])
+		}
+		return fmt.Errorf("unknown command %q\n\nTry: zutu <url> | zutu get <url> | zutu i <url> | zutu a <url>", args[0])
+	},
 }
 
 // Execute runs the root command.
@@ -41,10 +65,11 @@ func Execute() error {
 }
 
 func init() {
-	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default: ./zutu.yaml)")
-	rootCmd.PersistentFlags().StringVarP(&outputDir, "output", "o", "", "output directory")
-	rootCmd.PersistentFlags().StringVar(&logLevel, "log-level", "", "log level (debug|info|warn|error)")
-	rootCmd.PersistentFlags().IntVar(&workers, "workers", 0, "concurrent download workers")
+	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file")
+	rootCmd.PersistentFlags().StringVarP(&outputDir, "output", "o", "", "output directory (default: ./downloads)")
+	rootCmd.PersistentFlags().StringVar(&logLevel, "log-level", "", "log level")
+	rootCmd.PersistentFlags().IntVar(&workers, "workers", 0, "download workers")
+	rootCmd.PersistentFlags().BoolVarP(&quiet, "quiet", "q", true, "hide engine logs")
 
 	rootCmd.AddCommand(infoCmd)
 	rootCmd.AddCommand(downloadCmd)
@@ -65,6 +90,8 @@ func newEngine() (*engine.Engine, error) {
 	}
 	if logLevel != "" {
 		cfg.LogLevel = logLevel
+	} else if quiet {
+		cfg.LogLevel = "error"
 	}
 
 	level, err := zerolog.ParseLevel(strings.ToLower(cfg.LogLevel))
