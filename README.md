@@ -34,7 +34,6 @@ zutu https://youtu.be/jNQXAC9IVRw -f 240p
 - FFmpeg processing pipeline (audio extract, convert)
 - Safe path handling and secure subprocess invocation
 - Production CLI (`zutu`) built on Cobra
-- Docker, Makefile, GoReleaser, and CI-ready layout
 
 ## Requirements
 
