@@ -202,4 +202,7 @@ See [docs/](docs/) for API notes, plugin guide, and roadmap.
 
 ## License
 
+instagram.com/yuzzothecreator
+
 MIT © 2026 Yuzzo The Creator — see [LICENSE](LICENSE).
+
